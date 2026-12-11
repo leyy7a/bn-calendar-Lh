@@ -1,337 +1,194 @@
 # Bayesian Study Planner (bn-calendar)
 
-**Leyla Huseynova** — Learning Analytics course project, Option 3 (Bayesian Calendar, 1-person option)
+Leyla Huseynova, Learning Analytics project (Option 3: Bayesian Calendar, 1-person option)
 
-Give the planner your upcoming exams, the material for each concept, and the hours you never study.
-Each day it:
+The project contains 4 outcomes: intense 5-hour day, a focused 2.5-hour session on your weakest topic,
+a light 1-hour review, or a rest day.
 
-1. **infers** how ready and how stressed you probably are, using a hand-built Bayesian network;
-2. **decides** what to do today by maximum expected utility: an intense 5 h block, a focused 2.5 h
-   session on your weakest concept, a light 1 h review, or a rest day;
-3. **splits** the chosen hours across concepts, giving more time to the ones you most likely haven't mastered;
-4. **writes** the sessions to Google Calendar (or an `.ics` file), only inside your free time;
-5. **updates** its beliefs from a short practice quiz after each session and re-plans the next day.
-
----
-
-## Quick start (no account or credentials needed)
-
-Requires Python 3.10+ (tested on 3.13 Linux and 3.14 Windows).
-
+## Running it
 ```bash
 pip install -r requirements.txt
-python main.py selftest      # 30-second check that everything works
-python -m pytest             # 111 automated tests (about 10 seconds), see tests/README.md
-python main.py demo          # all student scenarios
-python experiments.py        # experiments for the report (about 2 minutes)
-```
+python main.py selftest     # quick check that everything installed
+python -m pytest            # run all 111 tests
+python main.py demo         # run every student scenario
+python experiments.py       # the experiments from my report
+streamlit run app.py        # the web app, opens in your browser
 
----
+The demo and experiments save their results in `examples/`, so you can also just read those files.
+To try out the project:
+
+```bash
+python main.py plan --config student.example.yaml --days 7   # a week of study
+python main.py checkin --config student.example.yaml         # enter quiz results (pass/fail/skip)
+python main.py plan --config student.example.yaml            # the plan changes based on your answers
+```
+The plan is saved as `output/study_plan.ics`. You can open that file in any calendar app.
+To make your own settings file, run `python main.py setup` and answer the questions.
+
+### Setting up Google Calendar (optional)
+
+1. In the Google Cloud Console, create a project and turn on the Google Calendar API.
+2. Set up the OAuth consent screen as "External" and add your Gmail as a test user.
+3. Create an OAuth client ID of type "Desktop app", download it, and save it as `credentials.json` in this folder.
+4. Run `pip install google-api-python-client google-auth-oauthlib`.
+5. Run `python main.py plan --google`. A browser window asks you to sign in once.
+
+The planner works around the events already in your calendar, and it only ever deletes study blocks
+it created itself, so re-planning a day never double-books and never touches your own events.
+`credentials.json` and `token.json` are personal information and therefore I didn't include them.
 
 ## Project status
+Everything from my original plan is done.
+I also added a web app with a "what if" tab for trying different students.
+The one thing I didn't do is learn the probabilities from real student data, because I didn't have any.
 
-| Feature from the original plan | Status | Shown by |
-|---|---|---|
-| Bayes net with 3+ concepts, hand-crafted CPTs | ✅ Done | `model.py`, `tests/test_model.py`, "How it works" tab |
-| Built-in inference algorithm | ✅ Done (pgmpy `BeliefPropagation`, cross-checked with `VariableElimination`) | `tests/test_model.py` |
-| 3+ actions (intense / focused / light / rest) | ✅ Done (4 actions) | `decide.py`, `tests/test_decide.py` |
-| Utility balancing exam success vs. stress, MEU choice | ✅ Done | `utility.csv`, `decide.py`, What-if explorer |
-| Calendar API integration | ✅ Done (Google Calendar + `.ics` fallback) | `calendar_backend.py`, `tests/test_calendar.py` (mocked API) |
-| Different student scenarios | ✅ Done (7 scenarios + simulations) | `scenarios/`, `examples/demo_results.md`, `examples/experiments.md` |
-| Updating from new evidence (practice quizzes) | ✅ Done (2-stage DBN) | `dbn.py`, `tests/test_dbn.py`, check-in in the app |
-| Learning CPTs from real student data | ❌ Not done (no data available) | see Known issues |
+**Bugs:** all 111 tests pass. While testing on my Windows laptop I found and fixed these bugs:
+files crashing on emoji (encoding), typing a city like "vancouver" as the time zone, a study window
+ending after midnight, "Mon-Sun" only counting Monday, "finish" not ending a list in setup, the Google
+sign-in expiring after 7 days, and old beliefs being used after a skipped check-in. Limitations are losted at the end.
 
-**Bug status:** all 111 tests pass (`examples/test_results.txt`). Bugs found while testing on Windows
-(UTF-8 file writes, city time zones, study window past midnight, `Mon-Sun` day ranges, `finish` in setup,
-expired Google sign-in, stale beliefs after a skipped check-in) are fixed, and most have a regression test.
-Remaining limitations are listed under **Known issues and limitations** below.
+## Files
 
-`demo` runs every student scenario in `scenarios/` and writes:
-- `examples/demo_results.md`: all result tables (scenario comparison, difficulty sweeps, 10-day simulations)
-- `examples/*.ics`: the calendar each scenario produced (import into any calendar app to view)
-
-Saved copies of these outputs are already committed in `examples/`, so you can see the results without running anything.
-
-### Web app (recommended for trying it out)
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-A page opens in your browser (http://localhost:8501) with three tabs:
-- **My plan:** enter yourself, your exams (with optional PDF upload per concept) and your free hours; get the
-  plan with charts of the expected utilities and the Bayes-net probabilities; download the `.ics` file or add it to
-  Google Calendar; then do the practice-quiz check-in and watch the next day re-plan.
-- **What-if explorer:** change ability, difficulty, days left, stress and λ, and see the posterior and expected
-  utilities update live (plus every difficulty combination for the same student).
-- **How it works:** the network, the CPTs and the full utility table.
-
-The app runs locally and uses the same code as the command line. Its check-in history lives in the browser session
-(reset with the button); the command line keeps its own history in `state/`.
-
-### All commands
-
-| Command | What it does |
+| File | What it does |
 |---|---|
-| `python main.py selftest` | Check the installation |
-| `python main.py demo` | Run all scenarios + simulations (no account needed) |
-| `python main.py setup` | Answer a few questions → creates `student.yaml` |
-| `python main.py plan` | Plan today from `student.yaml` → `output/study_plan.ics` |
-| `python main.py plan --google` | Same, but put the events in your Google Calendar |
-| `python main.py plan --days 7` | Plan a week: day 1 is the real plan, later days are **projections** (assumes you follow the plan; they change after each check-in) |
-| `python main.py plan --date 2026-12-08 --stress high` | Plan a specific day / tell it how stressed you feel |
-| `python main.py checkin` | After studying: enter practice-quiz results (pass/fail/skip) |
-| `python main.py simulate --config scenarios/struggling_student.yaml` | Multi-day simulation for one student |
-| `python main.py reset` | Forget saved beliefs and start fresh |
+| `model.py` | The Bayesian network and its probability tables |
+| `dbn.py` | Updates each topic's mastery from day to day |
+| `utility.csv`, `decide.py` | The utility values and choosing the best action |
+| `scheduler.py` | Finds free time and fits study sessions into it |
+| `calendar_backend.py` | Writes to Google Calendar or an `.ics` file |
+| `planner.py` | Connects the pieces together |
+| `config.py`, `materials.py` | Reads the settings file and the PDF page counts |
+| `main.py`, `app.py`, `ui_style.py` | Command line and web app |
+| `simulate.py`, `experiments.py` | Simulated students and the report's experiments |
+| `scenarios/` | The 7 student scenarios |
+| `tests/` | All the tests |
+| `examples/` | Saved results: demo, experiments, test run, calendar files |
+| `materials/sample/` | Placeholder PDFs (no real course material) |
 
-To try `plan` without running setup: `cp student.example.yaml student.yaml` (Windows: `copy`).
-The example's exam dates are relative to today (`"+4"` = in 4 days), so it always has upcoming exams.
-
-### Testing it yourself (TAs and classmates)
-
-Everything except Google Calendar works without an account:
-
-```bash
-pip install -r requirements.txt
-python main.py selftest
-python main.py demo                                        # compare students
-python main.py plan --config student.example.yaml --days 7 # a week for the example student
-python main.py checkin --config student.example.yaml       # pretend you studied: pass/fail
-python main.py plan --config student.example.yaml          # re-planned with your answers
-python main.py setup                                       # make your own student.yaml
-```
-
-Plans are written to `output/study_plan.ics`; double-click it (or import it into Google/Outlook/Apple Calendar) to see the events.
-To use Google Calendar directly, create your own `credentials.json` (steps below) - credentials are personal and are not shared in this repo.
-
-### Google Calendar setup (optional)
-
-1. Go to <https://console.cloud.google.com/>, create a project, and enable the **Google Calendar API**.
-2. Under **APIs & Services → OAuth consent screen**, choose *External*, fill in the app name and
-   your email, and add your Gmail address as a **test user**.
-3. Under **Credentials → Create credentials → OAuth client ID**, choose *Desktop app*, then download
-   the JSON file and save it as `credentials.json` in this folder.
-4. Install the libraries: `pip install google-api-python-client google-auth-oauthlib`
-5. Run `python main.py plan --google`. A browser window opens once to sign in; a `token.json` is then saved.
-
-What the planner does in your calendar:
-- **Reads** your existing timed events and never schedules over them.
-- **Deletes only the study blocks it created itself** (tagged with a private property). Re-planning the same day therefore replaces the old plan instead of double-booking; your own events are never changed.
-- **Adds** the new study blocks (colour-coded by action) or an all-day "Rest day" marker that does not block your time.
-
-If `credentials.json` or the libraries are missing, it says so and writes an `.ics` file instead.
-`credentials.json` and `token.json` are in `.gitignore` and must never be committed.
-
----
+In my first plan the code lived in `src/` (`bayes_net.py`, `decision.py`, `calendar_api.py`, `scenarios.py`).
+As the project grew these became `model.py` + `dbn.py`, `decide.py`, `calendar_backend.py` + `scheduler.py`,
+and `scenarios/` + `simulate.py`. I moved everything to the top folder so the commands work without extra setup.
 
 ## How it works
 
-### 1. Bayesian network (`model.py`): 10 variables, built with pgmpy
+The student tells it their Ability (struggling / average / advanced), how hard each topic is (easy / hard),
+and the exam date, which becomes DaysLeft (3 or fewer, 4 to 7, or 8+). Mastery and Readiness are hidden and
+get inferred. Stress is inferred too, unless the student says how stressed they are.
 
-```
-Ability ──────┬────────────────┬────────────────┐
-              ▼                ▼                ▼
-Difficulty_1 → Mastery_1   Difficulty_2 → Mastery_2   Difficulty_3 → Mastery_3
-              └────────────────┼────────────────┘
-                               ▼
-                           Readiness        DaysLeft
-                               └───────┬───────┘
-                                       ▼
-                                    Stress
-```
+The arrows follow cause and effect: ability and difficulty affect whether you've mastered a topic, the
+topics together make up your readiness, and readiness plus time pressure affect stress.
+The network needs 90 numbers, compared with 3,456 for a full joint table.
 
-| Variable | Values | Type | Where it comes from |
-|---|---|---|---|
-| Ability | struggling / average / advanced | observed | student's self-report |
-| Difficulty_1..3 | easy / hard | observed | student's rating of each concept's material |
-| DaysLeft | few (≤3) / some (4–7) / many (≥8) | observed | computed from the exam date |
-| Mastery_1..3 | low / high | **hidden** | inferred |
-| Readiness | low / medium / high | **hidden** | inferred |
-| Stress | low / high | hidden, *or* observed | inferred, unless the student reports it |
+I chose all the probabilities by hand and avoided 0s and 1s:
 
-The edges follow causal order: ability and difficulty cause mastery, mastery causes readiness, and readiness plus
-time pressure cause stress. The network has **90 CPT entries**, compared with **3,456** for the full joint distribution.
-
-**CPTs** (all hand-crafted; no 0s or 1s):
-
-*Pr(Mastery_i = high | Difficulty_i, Ability)*
+Chance of having mastered a topic:
 
 | | struggling | average | advanced |
 |---|---|---|---|
 | easy | 0.45 | 0.70 | 0.90 |
 | hard | 0.10 | 0.35 | 0.65 |
 
-Ability raises mastery at every level, and a hard concept lowers it by about 0.3. Even an advanced student may not have mastered a hard concept yet (0.35), and even a struggling student may already know an easy one (0.45).
+Readiness, based on how many of the 3 topics are mastered:
 
-*Pr(Readiness | k = number of concepts mastered)*. The table is the same for every concept, so only the count k matters.
-
-| k | low | medium | high |
+| topics mastered | low | medium | high |
 |---|---|---|---|
 | 0 | 0.85 | 0.13 | 0.02 |
 | 1 | 0.55 | 0.38 | 0.07 |
 | 2 | 0.12 | 0.55 | 0.33 |
 | 3 | 0.03 | 0.22 | 0.75 |
 
-*Pr(Stress = high | Readiness, DaysLeft)*
+Chance of being stressed:
 
-| Readiness | few | some | many |
+| readiness | 3 days or fewer | 4 to 7 days | 8+ days |
 |---|---|---|---|
 | low | 0.90 | 0.70 | 0.40 |
 | medium | 0.65 | 0.40 | 0.20 |
 | high | 0.30 | 0.15 | 0.08 |
 
-Stress rises as the exam approaches and falls as readiness grows. (low, few) is the "last-minute cramming" state.
+The planner asks the network for Pr(Readiness, Stress | what the student told it) to make the decision, and for
+Pr(Mastery) of each topic to decide which topic gets the time. It uses pgmpy's `BeliefPropagation`.
 
-Priors used only when a variable is not observed: Ability 0.30 / 0.45 / 0.25; Difficulty and DaysLeft uniform.
+### Choosing what to do
+Each action gets a utility:
+```
+U = urgency(DaysLeft) × Gain(Readiness, action) − λ × StressCost(Stress, action)
+EU(action) = sum over readiness and stress of  Pr(readiness, stress) × U
+```
 
-### 2. Inference task
+Gain is how much the action helps your grade, StressCost is how much stress it adds (rest has a negative
+cost, because it relieves stress), and urgency makes today count more when the exam is close
+(1.0 / 0.7 / 0.45). λ is how much the student cares about stress compared to grades, 1 by default.
+All the values and a reason for each one are in `utility.csv`.
 
-- **Type:** belief update, Pr(X | e). This is not MPE. All evidence is upstream of the query variables, so this is *prediction*.
-- **Decision query:** **Pr(Readiness, Stress | Ability, Difficulty_1..3, DaysLeft)**. If the student reports their stress, Stress becomes evidence and the query is Pr(Readiness | e).
-- **Allocation query:** **Pr(Mastery_i | same evidence)** for i = 1..3.
-- **Algorithm:** pgmpy's built-in `BeliefPropagation` (junction-tree / clique inference), as in the course slides. `check_model()` validates every CPT.
+The planner picks the action with the highest expected utility that fits in today's free time.
+If two exams are within 3 days of each other, both count, and the nearer one matters more.
+Study hours go to the topics you're least likely to know, with a bit more time for topics with more pages.
 
-### 3. Actions
+### Scheduling
 
-| Action | Hours | Calendar result |
+Sessions only go inside your study hours, never over classes, meals or existing calendar events, and
+never in the past. A sitting is never longer than your maximum, with a break in between, and the planner
+tries to keep a session in one piece instead of splitting it around a class.
+
+### Updating each day
+
+Each topic has a small dynamic Bayes net: yesterday's mastery plus how much you studied gives today's
+mastery, and the practice quiz is a noisy sign of it (you pass 85% of the time if you know it, 20% if you
+don't). After the check-in, the new mastery becomes the starting point for the next day. If you skip a
+check-in, it assumes you followed the plan, and a day with no plan counts as no studying.
+
+## Tests
+
+Run `python -m pytest` (add `-v` to see each test). The tests don't need a Google account or the internet,
+and they use a fixed date so they give the same result any day. My last run is in `examples/test_results.txt`.
+
+A test passes if its check holds. I used three kinds of checks:
+
+- **Exact:** the answer matches a number I worked out by hand, e.g. a readiness probability or an expected utility.
+- **Direction:** the answer moves the way the model should, e.g. stress goes up as the exam gets closer.
+- **Rules:** something that must never happen doesn't, e.g. no study session during a class.
+
+| Test file | What it checks | Tests |
 |---|---|---|
-| intense | 5 | Mandatory 5 h of study, split across concepts |
-| focused | 2.5 | 2.5 h on the single weakest concept |
-| light | 1 | 1 h review of the weakest concept |
-| rest | 0 | No study; all-day "Rest day" marker |
+| `test_model.py` | The network is valid, every probability column adds to 1, Belief Propagation gives the same answers as Variable Elimination, one result checked by hand, ability/difficulty/days left push results the right way | 15 |
+| `test_dbn.py` | Daily updates match Bayes' rule by hand, passing raises belief and failing lowers it, more study helps more, hard topics improve slower, rest days forget a little | 10 |
+| `test_decide.py` | Utility and expected utility by hand, the expected action for 5 different students, a busy day skips actions that don't fit, caring more about stress never adds study, hours are split correctly | 15 |
+| `test_scheduler.py` | Blocked times, study windows past midnight, busy calendar events, no sessions in the past, breaks, no overlaps | 12 |
+| `test_config.py` | Day ranges like Mon-Sun, city time zones, bad dates, wrong number of topics | 11 |
+| `test_planner.py` | Full plans: hours add up, no double-booking when re-planning, the calendar file saves with emoji, quiz results change the next day, skipped check-ins | 11 |
+| `test_calendar.py` | Google Calendar with a fake API: only the planner's own events are deleted | 3 |
+| `test_simulation.py` | Simulated students: same seed gives the same result, struggling students study more, beliefs end up closer to the truth | 4 |
 
-### 4. Utility function (`utility.csv`, stored separately as in the EU lecture)
+Several of these tests come from the Windows bugs listed above, so they can't come back unnoticed.
+The test data is the settings in `tests/conftest.py`, `student.example.yaml` and `scenarios/`, plus simulated
+students with fixed random seeds. No real student data is used.
 
-```
-U(Readiness, Stress, Action | DaysLeft) = urgency(DaysLeft) · Gain(Readiness, Action) − λ · StressCost(Stress, Action)
-```
+## Results
 
-- **Gain** measures how much the action helps exam success at each readiness level.
-- **StressCost** measures how much stress the action adds; a negative value means it relieves stress (rest).
-- **urgency** = 1.0 / 0.7 / 0.45 for few / some / many days left. Today's study counts less when there is time to catch up later.
-- **λ** is the student's own weight on stress vs. grades (default 1; set it in `student.yaml` or during `setup`).
+All scenarios are planned for the same day (Mon Dec 7, 2026). Full tables are in `examples/demo_results.md`.
 
-Both Gain and StressCost depend on the query variables (Readiness, Stress). Each value has a one-line reason
-in `utility.csv`. The resulting U stays within [−10, +10].
-
-### 5. Expected utility and the MEU decision (`decide.py`)
-
-```
-EU(a) = Σ_{r,s} Pr(Readiness=r, Stress=s | e) · U(r, s, a)
-```
-
-The planner computes EU for all four actions and takes the highest **feasible** one. An action is infeasible if its hours
-don't fit into today's free time (see `busy_day`).
-
-**Several exams:** if another exam is within 3 days of the nearest one, both compete for today's time. EU is
-combined with weights ∝ 1/days-left, so the nearer exam counts more. Exams further away are ignored until they become the nearest.
-
-**Splitting hours:** concept weight = exam weight × Pr(Mastery = low) × volume. Volume compares each PDF's page count
-with the median of that exam's materials (clipped to 0.67–1.5), so a 60-page deck next to 40- and 24-page decks gets
-1.5 / 1.0 / 0.67. Focused and light sessions go to the single weakest concept; intense days are split in whole hours.
-
-### 6. Scheduling (`scheduler.py`)
-
-Sessions are kept in one unbroken sitting where a free gap fits them (e.g. 16:00–18:30 rather than 11:00–13:00 +
-16:00–16:30 around a class); only if that's impossible are they spread over smaller gaps. Study is placed only inside the study window (e.g. 09:00–22:00, so sleep hours are never used), around blocked
-times (classes, meals, work) and existing calendar events. A sitting is never longer than `max_block_hours`, and
-a break goes between sittings. When planning today, nothing is scheduled in the past.
-
-### 7. Day-to-day updates: 2-stage dynamic Bayes net (`dbn.py`)
-
-Each concept has a small 2-stage DBN, using the first-order Markov and stationarity assumptions:
-
-```
-Mastery_prev ─► Mastery_now ─► Quiz          Study = none / some (<2 h) / lots (≥2 h)
-Study ────────┘
-Difficulty ───┘
-```
-
-- Transition function: Pr(Mastery_now | Mastery_prev, Study, Difficulty). Studying moves "low" toward "high", and more slowly for hard material. A day without study allows a little forgetting.
-- Observation function: Pr(Quiz = pass | Mastery) = 0.85 if mastered, 0.20 if not.
-
-**Skipped check-ins:** if you plan a later day without checking in, the planner assumes you followed the last plan
-(no quiz evidence), and any day with no plan at all counts as no study. Beliefs are stored with the date they describe,
-so planning the same day twice never applies an update twice.
-
-After `checkin`, the marginal Pr(Mastery_now) is entered as the prior of Mastery for the next day.
-This is the roll-up procedure from the DBN lecture. That day's Bayes net uses these priors in place of the Ability/Difficulty CPT, because their effect is already included.
-
----
-
-## Results summary
-
-Full tables are in `examples/demo_results.md`. All scenarios are planned for the same day (Mon Dec 7, 2026).
-
-| Scenario | Inputs | Action |
+| Student | Situation | What the planner chose |
 |---|---|---|
-| struggling_student | struggling, easy/hard/hard, 3 days | **intense** 5 h (Interaction Terms 2 h, Model Diagnostics 2 h, Simple Linear Regression 1 h) |
-| busy_day | same student, but a work shift leaves 3.5 h free | **focused** (intense has the highest EU but doesn't fit) |
-| average_student | average, easy/hard/easy, 6 days | **focused** 2.5 h on Interaction Terms |
-| two_exams | DATA310 in 4 days + Architecture in 6 | **focused** on the weakest concept across both exams |
-| advanced_exam_soon | advanced, all easy, 3 days | **light** 1 h on Interaction Terms (largest material) |
-| advanced_student | advanced, all easy, 10 days | **rest** |
-| stressed_student | average, reports high stress, 10 days | **rest** |
+| Struggling | easy/hard/hard topics, 3 days left | intense 5 h, mostly on the two hard topics |
+| Struggling, busy day | same, but only 3.5 h free | focused (intense was best but didn't fit) |
+| Average | easy/hard/easy, 6 days | focused 2.5 h on the hard topic |
+| Two exams | exams in 4 and 6 days | focused on the weakest topic across both |
+| Advanced | all easy, 3 days | light 1 h review |
+| Advanced | all easy, 10 days | rest |
+| Stressed | says they're stressed, 10 days | rest |
 
-**Only concept difficulty changes** (average student, 10 days out): easy/easy/easy → rest, easy/hard/easy → rest,
-easy/hard/hard → light, hard/hard/hard → focused. For a struggling student 5 days out: focused → focused → intense → intense.
+In the 10-day simulations, the struggling student studies almost every day and eases off as quizzes start
+passing, while the advanced student rests at first and reviews closer to the exam. My experiments
+(`examples/experiments.md`) compare the planner with fixed study habits and test how sensitive it is to λ
+and to my utility values. I discuss those results in my report.
 
-**10-day simulations:** the struggling student studies almost every day: focused sessions on whichever concept the
-quizzes show is weakest, easing to light reviews as quizzes start passing. The advanced student rests for the first few
-days, then does light reviews as the exam approaches.
+## Known limitations
 
----
-
-## Files
-
-| File | Purpose |
-|---|---|
-| `model.py` | Bayes net structure, CPTs, inference queries |
-| `dbn.py` | 2-stage DBN for day-to-day mastery updates |
-| `utility.csv` | Utility components with reasons |
-| `decide.py` | Expected utility, MEU, multi-exam weighting, hour split |
-| `scheduler.py` | Free time, blocked hours, packing sessions into the day |
-| `calendar_backend.py` | `.ics` and Google Calendar backends |
-| `planner.py` | Connects inference → decision → calendar; stores beliefs |
-| `simulate.py` | Simulated students (hidden true mastery, sampled quizzes) |
-| `materials.py` | PDF page counts; generates the placeholder PDFs |
-| `config.py` | Loads and validates `student.yaml` |
-| `main.py` | Command-line interface |
-| `app.py`, `ui_style.py` | Web app (Streamlit) and its styling |
-| `experiments.py` | Experiments for the report: planner vs. fixed habits, λ sweep, utility robustness, value of quizzes |
-| `tests/` | 111 pytest tests; test plan and criteria in `tests/README.md` |
-| `scenarios/` | Student scenarios used in the demo |
-| `materials/sample/` | Placeholder PDFs (no real course material is included) |
-| `examples/` | Saved outputs: `demo_results.md`, `experiments.md`, `test_results.txt`, `.ics` files |
-
-**How the files map to the original plan** (starter repo layout → final file):
-
-| Original plan | Final file(s) |
-|---|---|
-| `src/bayes_net.py` (network + CPTs) | `model.py`, plus `dbn.py` for day-to-day updates |
-| `src/decision.py` (actions + utility) | `decide.py`, `utility.csv` |
-| `src/calendar_api.py` | `calendar_backend.py`, `scheduler.py` |
-| `src/scenarios.py` | `scenarios/*.yaml`, `simulate.py`, `experiments.py` |
-| `src/main.py` | `main.py` (CLI), `app.py` (web app), `planner.py` (glue) |
-| `docs/model.md` | the "How it works" section of this README |
-
-The files were moved out of `src/` into the top folder so that `python main.py` and
-`streamlit run app.py` work without extra setup.
-
----
-
-## Known issues and limitations
-
-- **CPTs and utilities are hand-crafted guesses**, not learned from data. Several decisions are close calls (e.g. intense 4.53 vs. focused 3.96), so small changes to the numbers can flip them.
-- **Week view is a projection.** `--days 7` rolls the DBN forward assuming each day's plan is followed with no quiz evidence; only day 1 is a real decision. Nothing is scheduled on an exam's own day.
-- **One decision per day (myopic).** The planner doesn't plan a whole sequence of days (that would need dynamic programming). It re-plans daily with new evidence instead.
-- **Exactly 3 concepts per exam.** This keeps the network at 10 variables. The setup wizard uses only the first 3 PDFs in a folder.
-- **Page count is a crude measure of workload,** and difficulty is self-rated. Neither reads the material's content.
-- **Ability and stress are self-reported,** so they are subjective.
-- **Beliefs are stored in one `state/` folder.** Switching between settings files without `python main.py reset` mixes them.
-- **Unbroken sittings can leave short gaps unused** (e.g. a 2 h morning gap before a class) when a longer gap later fits the whole session.
-- **Google mode ignores all-day events** when finding busy time.
-- **The `checkin` assumes you studied what was planned.** It doesn't ask how many hours you actually studied; a skipped check-in is treated the same way.
-- **Google sign-in expires after 7 days** for apps in Google's "Testing" mode. The planner then opens the browser to sign in again.
-- The Google Calendar path was tested against a mocked API locally. Real use requires your own OAuth credentials.
+- The probabilities and utilities are my own guesses, not learned from data. Some decisions are close calls,
+  so small changes to the numbers can flip them.
+- It decides one day at a time and doesn't plan the whole week ahead. The 7-day view is just a preview.
+- Each exam has exactly 3 topics, to keep the network at 10 variables.
+- Page count is a rough measure of how much work a topic is, and difficulty, ability and stress are self-reported.
+- The check-in assumes you studied what was planned and doesn't ask for actual hours.
+- Saved beliefs live in one `state/` folder. Run `python main.py reset` when switching settings files.
+- Google mode ignores all-day events, and the Google sign-in expires every 7 days while the app is in testing mode.
