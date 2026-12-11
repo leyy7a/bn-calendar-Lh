@@ -1,0 +1,24 @@
+component,state,action,value,reason
+gain,low,intense,10,Not ready: a long block closes the most gaps and protects the exam grade
+gain,low,focused,5.5,Not ready: helps on the weakest concept but leaves others untouched
+gain,low,light,2,Not ready: one hour barely moves readiness
+gain,low,rest,-5,Not ready and skipping study: pushes everything to last-minute cramming
+gain,medium,intense,7,Partly ready: a long block still closes real gaps (some diminishing returns)
+gain,medium,focused,7,Partly ready: targeting the weakest concept is the most efficient use of time
+gain,medium,light,4,Partly ready: keeps material fresh
+gain,medium,rest,-1,Partly ready: a day off costs a little progress
+gain,high,intense,1,Already ready: extra hours add almost nothing to the grade
+gain,high,focused,3,Already ready: some polishing value
+gain,high,light,4,Already ready: a short review is the best way to keep it fresh
+gain,high,rest,2,Already ready: rest keeps material consolidated and the student fresh
+stress_cost,low,intense,2,Calm student: five hours is tiring but manageable
+stress_cost,low,focused,1,Calm student: a 2.5 h session is a normal study day
+stress_cost,low,light,0,Calm student: one hour adds no meaningful stress
+stress_cost,low,rest,-1.5,Calm student: free time is still a small plus
+stress_cost,high,intense,4.5,Stressed student: a mandatory 5 h block on top of stress risks burnout
+stress_cost,high,focused,2,Stressed student: manageable but adds pressure
+stress_cost,high,light,0.5,Stressed student: a short session can even feel reassuring
+stress_cost,high,rest,-4,Stressed student: a rest day relieves a lot of stress
+urgency,few,*,1.0,<= 3 days left: today's study counts fully because there is no time to catch up later
+urgency,some,*,0.7,4-7 days left: today's study still matters but there are other days
+urgency,many,*,0.45,>= 8 days left: work can be spread out so one day's gain counts less

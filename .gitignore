@@ -1,6 +1,17 @@
-__pycache__/
-*.pyc
-.venv/
+# Google OAuth secrets - never commit
 credentials.json
 token.json
-.env
+# personal settings and runtime state
+student.yaml
+state/
+output/
+materials/*
+!materials/sample/
+__pycache__/
+*.pyc
+
+# licensed fonts - never commit
+static/fonts/*.woff2
+static/fonts/*.woff
+static/fonts/*.otf
+static/fonts/*.ttf

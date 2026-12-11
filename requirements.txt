@@ -1,4 +1,13 @@
-pgmpy
-google-api-python-client
-google-auth-httplib2
-google-auth-oauthlib
+pgmpy>=0.1.26
+pyyaml
+pypdf
+icalendar
+tzdata      # time zone data (needed on Windows)
+reportlab   # only needed to regenerate the sample PDFs
+streamlit   # web app (streamlit run app.py)
+altair      # charts in the web app
+pandas      # tables in the web app
+pytest      # tests (python -m pytest)
+# Optional, only for --google:
+# google-api-python-client
+# google-auth-oauthlib

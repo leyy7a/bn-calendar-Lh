@@ -1,0 +1,41 @@
+# Example settings - copy to student.yaml (or run `python main.py setup`) and edit.
+# Exam dates can be YYYY-MM-DD, or relative to today ("+4" = in 4 days) so this
+# example always has upcoming exams whenever it is run.
+student: Example student
+ability: average          # struggling / average / advanced
+stress: unknown           # low / high / unknown (unknown = inferred by the network)
+lambda: 1.0               # stress vs. grades: 0.5 = grades first, 2 = stress first
+timezone: America/Vancouver
+exams:
+- name: DATA310 Final
+  date: "+4"
+  concepts:
+  - name: Simple Linear Regression
+    file: materials/sample/simple_regression.pdf
+    difficulty: easy
+  - name: Interaction Terms
+    file: materials/sample/interaction_terms.pdf
+    difficulty: hard
+  - name: Model Diagnostics
+    file: materials/sample/model_diagnostics.pdf
+    difficulty: easy
+- name: Computer Architecture Final
+  date: "+6"
+  concepts:
+  - name: MIPS Assembly
+    file: materials/sample/mips_assembly.pdf
+    difficulty: hard
+  - name: Pipelining
+    file: materials/sample/pipelining.pdf
+    difficulty: hard
+  - name: Digital Logic
+    file: materials/sample/digital_logic.pdf
+    difficulty: easy
+availability:
+  study_window: "09:00-23:00"   # never schedule outside this (end may be after midnight, e.g. 01:00)
+  blocked:                      # <days> <HH:MM-HH:MM> <label>; days: daily, weekdays, weekends, Mon,Wed, Mon-Fri
+  - daily 12:00-13:00 Lunch
+  - daily 18:00-19:00 Dinner
+  - Mon,Wed 13:00-14:30 Lecture
+  max_block_hours: 2.5
+  break_minutes: 15
