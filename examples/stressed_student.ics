@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bayesian Study Planner//bn-calendar//EN
+BEGIN:VEVENT
+SUMMARY:🌿 Rest day (study planner)
+DTSTART;VALUE=DATE:20261207
+DTEND;VALUE=DATE:20261208
+DTSTAMP:20261201T224611Z
+UID:72db0224-60d9-4cd0-abf5-da85ec81838d@bn-calendar
+DESCRIPTION:Exams coming up: DATA310 Final\n\nChosen action: Rest day (no 
+ study scheduled)\n\nExpected utility (MEU picks the highest feasible):\n  
+ intense  EU =  -0.96\n  focused  EU =   0.61\n  light    EU =   0.84\n  re
+ st     EU =   2.79  <-- chosen\n\nDATA310 Final: 10 days left (many)\, wei
+ ght 1.00\n  Pr(Readiness) = low 0.51\, medium 0.38\, high 0.11\n  Pr(Stres
+ s)    = low 0.00\, high 1.00\n\nCreated by the Bayesian Study Planner (bn-
+ calendar).
+TRANSP:TRANSPARENT
+X-BNPLANNER:1
+END:VEVENT
+END:VCALENDAR

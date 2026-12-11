@@ -1,0 +1,29 @@
+student: Demo student
+description: Struggling student, exam in 3 days, but a work shift blocks 09:00-17:00
+  today
+demo_today: '2026-12-07'
+ability: struggling
+stress: unknown
+exams:
+- name: DATA310 Final
+  date: '2026-12-10'
+  concepts:
+  - name: Simple Linear Regression
+    file: ../materials/sample/simple_regression.pdf
+    difficulty: easy
+  - name: Interaction Terms
+    file: ../materials/sample/interaction_terms.pdf
+    difficulty: hard
+  - name: Model Diagnostics
+    file: ../materials/sample/model_diagnostics.pdf
+    difficulty: hard
+lambda: 1.0
+timezone: America/Vancouver
+availability:
+  study_window: 09:00-22:00
+  blocked:
+  - daily 12:00-13:00 Lunch
+  - daily 18:00-19:00 Dinner
+  - Mon 09:00-17:00 Work shift
+  max_block_hours: 2.5
+  break_minutes: 15

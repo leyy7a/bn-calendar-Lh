@@ -1,0 +1,18 @@
+# Notion-like light theme for the web app
+[theme]
+base = "light"
+primaryColor = "#2383E2"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F7F6F3"
+textColor = "#37352F"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+# serves files in ./static at app/static/... (used for licensed Lyon Text font files)
+enableStaticServing = true

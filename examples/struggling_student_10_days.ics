@@ -1,0 +1,193 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bayesian Study Planner//bn-calendar//EN
+BEGIN:VTIMEZONE
+TZID:America/Vancouver
+COMMENT:This timezone only works from 1970-01-01 to 2038-01-01.
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZNAME:PST
+TZOFFSETFROM:-0800
+TZOFFSETTO:-0800
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:19700426T030000
+RDATE:19710425T030000,19720430T030000,19730429T030000,19740428T030000,1975
+ 0427T030000,19760425T030000,19770424T030000,19780430T030000,19790429T03000
+ 0,19800427T030000,19810426T030000,19820425T030000,19830424T030000,19840429
+ T030000,19850428T030000,19860427T030000,19870405T030000,19880403T030000,19
+ 890402T030000,19900401T030000,19910407T030000,19920405T030000,19930404T030
+ 000,19940403T030000,19950402T030000,19960407T030000,19970406T030000,199804
+ 05T030000,19990404T030000,20000402T030000,20010401T030000,20020407T030000,
+ 20030406T030000,20040404T030000,20050403T030000,20060402T030000,20070311T0
+ 30000,20080309T030000,20090308T030000,20100314T030000,20110313T030000,2012
+ 0311T030000,20130310T030000,20140309T030000,20150308T030000,20160313T03000
+ 0,20170312T030000,20180311T030000,20190310T030000,20200308T030000,20210314
+ T030000,20220313T030000,20230312T030000,20240310T030000,20250309T030000,20
+ 260308T030000
+TZNAME:PDT
+TZOFFSETFROM:-0800
+TZOFFSETTO:-0700
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:19701025T020000
+RDATE:19711031T020000,19721029T020000,19731028T020000,19741027T020000,1975
+ 1026T020000,19761031T020000,19771030T020000,19781029T020000,19791028T02000
+ 0,19801026T020000,19811025T020000,19821031T020000,19831030T020000,19841028
+ T020000,19851027T020000,19861026T020000,19871025T020000,19881030T020000,19
+ 891029T020000,19901028T020000,19911027T020000,19921025T020000,19931031T020
+ 000,19941030T020000,19951029T020000,19961027T020000,19971026T020000,199810
+ 25T020000,19991031T020000,20001029T020000,20011028T020000,20021027T020000,
+ 20031026T020000,20041031T020000,20051030T020000,20061029T020000,20071104T0
+ 20000,20081102T020000,20091101T020000,20101107T020000,20111106T020000,2012
+ 1104T020000,20131103T020000,20141102T020000,20151101T020000,20161106T02000
+ 0,20171105T020000,20181104T020000,20191103T020000,20201101T020000,20211107
+ T020000,20221106T020000,20231105T020000,20241103T020000,20251102T020000
+TZNAME:PST
+TZOFFSETFROM:-0700
+TZOFFSETTO:-0800
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+SUMMARY:📚 Focused study: Interaction Terms
+DTSTART;TZID=America/Vancouver:20261207T090000
+DTEND;TZID=America/Vancouver:20261207T113000
+DTSTAMP:20261201T224611Z
+UID:23e4dfdf-c85b-4f7d-9577-6063378b3dd8@bn-calendar
+DESCRIPTION:Chosen action: Focused 2.5-hour session on the weakest concept
+ \n\nExpected utility (MEU picks the highest feasible):\n  intense  EU =   
+ 1.02\n  focused  EU =   1.26  <-- chosen\n  light    EU =   1.06\n  rest  
+    EU =   0.79\n\nDATA310 Final: 10 days left (many)\, weight 1.00\n  Pr(R
+ eadiness) = low 0.64\, medium 0.28\, high 0.07\n  Pr(Stress)    = low 0.68
+ \, high 0.32\n\nCreated by the Bayesian Study Planner (bn-calendar).
+X-BNPLANNER:1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:📚 Light review: Model Diagnostics
+DTSTART;TZID=America/Vancouver:20261208T090000
+DTEND;TZID=America/Vancouver:20261208T100000
+DTSTAMP:20261201T224611Z
+UID:57ad7285-e52c-412e-ac82-fda09069210b@bn-calendar
+DESCRIPTION:Chosen action: Light 1-hour review of the weakest concept\n\nE
+ xpected utility (MEU picks the highest feasible):\n  intense  EU =   0.55
+ \n  focused  EU =   1.28\n  light    EU =   1.31  <-- chosen\n  rest     E
+ U =   1.22\n\nDATA310 Final: 9 days left (many)\, weight 1.00\n  Pr(Readin
+ ess) = low 0.41\, medium 0.41\, high 0.19\n  Pr(Stress)    = low 0.74\, hi
+ gh 0.26\n\nCreated by the Bayesian Study Planner (bn-calendar).
+X-BNPLANNER:1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🌿 Rest day (study planner)
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
+DTSTAMP:20261201T224611Z
+UID:a1e5eee6-6d8d-46ac-8f71-062af0e5d704@bn-calendar
+DESCRIPTION:Exams coming up: DATA310 Final\n\nChosen action: Rest day (no 
+ study scheduled)\n\nExpected utility (MEU picks the highest feasible):\n  
+ intense  EU =   0.15\n  focused  EU =   1.18\n  light    EU =   1.44\n  re
+ st     EU =   1.51  <-- chosen\n\nDATA310 Final: 8 days left (many)\, weig
+ ht 1.00\n  Pr(Readiness) = low 0.28\, medium 0.41\, high 0.31\n  Pr(Stress
+ )    = low 0.78\, high 0.22\n\nCreated by the Bayesian Study Planner (bn-c
+ alendar).
+TRANSP:TRANSPARENT
+X-BNPLANNER:1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:📚 Focused study: Interaction Terms
+DTSTART;TZID=America/Vancouver:20261210T090000
+DTEND;TZID=America/Vancouver:20261210T113000
+DTSTAMP:20261201T224611Z
+UID:e5ae2be0-5f1b-4fc3-9db5-f93fc8c49e8d@bn-calendar
+DESCRIPTION:Chosen action: Focused 2.5-hour session on the weakest concept
+ \n\nExpected utility (MEU picks the highest feasible):\n  intense  EU =   
+ 1.34\n  focused  EU =   2.36  <-- chosen\n  light    EU =   2.14\n  rest  
+    EU =   1.55\n\nDATA310 Final: 7 days left (some)\, weight 1.00\n  Pr(Re
+ adiness) = low 0.32\, medium 0.40\, high 0.28\n  Pr(Stress)    = low 0.57
+ \, high 0.43\n\nCreated by the Bayesian Study Planner (bn-calendar).
+X-BNPLANNER:1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:📚 Focused study: Interaction Terms
+DTSTART;TZID=America/Vancouver:20261211T090000
+DTEND;TZID=America/Vancouver:20261211T113000
+DTSTAMP:20261201T224611Z
+UID:df684c12-6bff-4abb-af63-e43ae988fc10@bn-calendar
+DESCRIPTION:Chosen action: Focused 2.5-hour session on the weakest concept
+ \n\nExpected utility (MEU picks the highest feasible):\n  intense  EU =   
+ 1.75\n  focused  EU =   2.42  <-- chosen\n  light    EU =   1.97\n  rest  
+    EU =   1.24\n\nDATA310 Final: 6 days left (some)\, weight 1.00\n  Pr(Re
+ adiness) = low 0.42\, medium 0.38\, high 0.20\n  Pr(Stress)    = low 0.52
+ \, high 0.48\n\nCreated by the Bayesian Study Planner (bn-calendar).
+X-BNPLANNER:1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:📚 Focused study: Model Diagnostics
+DTSTART;TZID=America/Vancouver:20261212T090000
+DTEND;TZID=America/Vancouver:20261212T113000
+DTSTAMP:20261201T224611Z
+UID:b507a4df-83d5-452d-be53-274f690da999@bn-calendar
+DESCRIPTION:Chosen action: Focused 2.5-hour session on the weakest concept
+ \n\nExpected utility (MEU picks the highest feasible):\n  intense  EU =   
+ 1.19\n  focused  EU =   2.35  <-- chosen\n  light    EU =   2.21\n  rest  
+    EU =   1.68\n\nDATA310 Final: 5 days left (some)\, weight 1.00\n  Pr(Re
+ adiness) = low 0.28\, medium 0.42\, high 0.30\n  Pr(Stress)    = low 0.59
+ \, high 0.41\n\nCreated by the Bayesian Study Planner (bn-calendar).
+X-BNPLANNER:1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:📚 Light review: Simple Linear Regression
+DTSTART;TZID=America/Vancouver:20261213T090000
+DTEND;TZID=America/Vancouver:20261213T100000
+DTSTAMP:20261201T224611Z
+UID:6690bc52-7644-44c3-bfbb-6be8a606e4ae@bn-calendar
+DESCRIPTION:Chosen action: Light 1-hour review of the weakest concept\n\nE
+ xpected utility (MEU picks the highest feasible):\n  intense  EU =   0.68
+ \n  focused  EU =   2.23\n  light    EU =   2.38  <-- chosen\n  rest     E
+ U =   2.04\n\nDATA310 Final: 4 days left (some)\, weight 1.00\n  Pr(Readin
+ ess) = low 0.18\, medium 0.42\, high 0.41\n  Pr(Stress)    = low 0.65\, hi
+ gh 0.35\n\nCreated by the Bayesian Study Planner (bn-calendar).
+X-BNPLANNER:1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:📚 Light review: Interaction Terms
+DTSTART;TZID=America/Vancouver:20261214T090000
+DTEND;TZID=America/Vancouver:20261214T100000
+DTSTAMP:20261201T224611Z
+UID:caab62a8-85d0-4d64-a3c3-07a79e64d2b7@bn-calendar
+DESCRIPTION:Chosen action: Light 1-hour review of the weakest concept\n\nE
+ xpected utility (MEU picks the highest feasible):\n  intense  EU =   1.04
+ \n  focused  EU =   3.27\n  light    EU =   3.51  <-- chosen\n  rest     E
+ U =   2.80\n\nDATA310 Final: 3 days left (few)\, weight 1.00\n  Pr(Readine
+ ss) = low 0.12\, medium 0.37\, high 0.51\n  Pr(Stress)    = low 0.50\, hig
+ h 0.50\n\nCreated by the Bayesian Study Planner (bn-calendar).
+X-BNPLANNER:1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:📚 Light review: Model Diagnostics
+DTSTART;TZID=America/Vancouver:20261215T090000
+DTEND;TZID=America/Vancouver:20261215T100000
+DTSTAMP:20261201T224611Z
+UID:651dbd52-ceef-4418-bb15-fda6d56adddf@bn-calendar
+DESCRIPTION:Chosen action: Light 1-hour review of the weakest concept\n\nE
+ xpected utility (MEU picks the highest feasible):\n  intense  EU =   0.83
+ \n  focused  EU =   3.18\n  light    EU =   3.55  <-- chosen\n  rest     E
+ U =   2.94\n\nDATA310 Final: 2 days left (few)\, weight 1.00\n  Pr(Readine
+ ss) = low 0.10\, medium 0.35\, high 0.54\n  Pr(Stress)    = low 0.51\, hig
+ h 0.49\n\nCreated by the Bayesian Study Planner (bn-calendar).
+X-BNPLANNER:1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:📚 Light review: Interaction Terms
+DTSTART;TZID=America/Vancouver:20261216T090000
+DTEND;TZID=America/Vancouver:20261216T100000
+DTSTAMP:20261201T224611Z
+UID:a364a6ca-279f-4227-b289-4c6d15655355@bn-calendar
+DESCRIPTION:Chosen action: Light 1-hour review of the weakest concept\n\nE
+ xpected utility (MEU picks the highest feasible):\n  intense  EU =   0.67
+ \n  focused  EU =   3.11\n  light    EU =   3.58  <-- chosen\n  rest     E
+ U =   3.03\n\nDATA310 Final: 1 days left (few)\, weight 1.00\n  Pr(Readine
+ ss) = low 0.09\, medium 0.34\, high 0.57\n  Pr(Stress)    = low 0.53\, hig
+ h 0.47\n\nCreated by the Bayesian Study Planner (bn-calendar).
+X-BNPLANNER:1
+END:VEVENT
+END:VCALENDAR

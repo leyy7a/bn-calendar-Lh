@@ -21,7 +21,7 @@ Requires Python 3.10+ (tested on 3.13 Linux and 3.14 Windows).
 ```bash
 pip install -r requirements.txt
 python main.py selftest      # 30-second check that everything works
-python -m pytest             # 111 automated tests (about 10 seconds), see Tests below
+python -m pytest             # 111 automated tests (about 10 seconds), see tests/README.md
 python main.py demo          # all student scenarios
 python experiments.py        # experiments for the report (about 2 minutes)
 ```
@@ -260,52 +260,6 @@ This is the roll-up procedure from the DBN lecture. That day's Bayes net uses th
 
 ---
 
-## Tests
-
-```bash
-pip install -r requirements.txt
-python -m pytest            # 111 tests, about 10 seconds
-python -m pytest -v         # list every test
-```
-
-No Google account, internet or real course material is needed: tests use small settings
-dicts built in `conftest.py` and a fixed date (Mon Dec 7, 2026), so results never depend on today's date.
-The last full run is saved in `examples/test_results.txt`.
-
-### Testing criteria
-
-A test passes when its `assert` holds. Three kinds of checks are used:
-
-| Kind | Meaning | Example |
-|---|---|---|
-| **Exact** | Output equals a value worked out by hand from the CPTs or the utility table | Pr(Readiness = high) for an advanced student = Σₖ Binomial(3, 0.9) · Pr(high \| k) |
-| **Behaviour** | Output moves in the direction the model is designed for | More days left → lower Pr(Stress = high) |
-| **Rule** | A hard rule is never broken | No study block overlaps a blocked time |
-
-### Test cases
-
-| File | Feature (original plan) | # | What is checked |
-|---|---|---|---|
-| `test_model.py` | Bayes net + CPTs | 15 | 10 variables, `check_model()`, 90 vs 3,456 parameters, every CPT column sums to 1 with no 0s or 1s, DaysLeft boundaries, posterior sums to 1, Mastery = CPT row when parents observed, **BeliefPropagation = VariableElimination** on 3 cases, one hand-computed readiness value, ability / difficulty / days-left monotonicity, stress as evidence (incl. diagnostic reasoning), DBN priors replace Ability/Difficulty |
-| `test_dbn.py` | Day-to-day updates (DBN) | 10 | Hours → none/some/lots, transition model valid, prediction step and quiz update equal hand calculation with Bayes' rule, pass > no quiz > fail, more study helps more, hard concepts improve slower, a rest day forgets a little, `skip` ignored, priors of 0 or 1 don't crash |
-| `test_decide.py` | Actions, utility, EU / MEU | 15 | utility.csv has all 23 values with reasons, U within [−10, 10], U and EU by hand, **expected action for 5 scenarios**, MEU = highest EU, infeasible action skipped (busy day), no free time → rest, higher λ never adds study, hours split exactly, weakest concept first, whole-hour split, exam grouping within 3 days, nearer exam weighted more |
-| `test_scheduler.py` | Scheduling | 12 | Free window, blocked times only on their days, **window past midnight** (regression), overnight blocks, busy calendar events avoided, nothing in the past, max sitting + breaks, no overlaps, never inside blocked time, unbroken sittings preferred, "doesn't fit" reported, capacity counts breaks |
-| `test_config.py` | Settings file | 11 | Day specs incl. **Mon-Sun** and Fri-Mon (regression), bad day names, blocked-time format errors, **city time zones like "vancouver"** (regression), relative/invalid dates, exactly 3 concepts, invalid ability/stress, example file loads |
-| `test_planner.py` | Calendar integration, end to end | 11 | Scheduled hours = planned hours, events avoid lunch and lecture, rest day = 1 all-day event, re-planning replaces events (no double-booking), nothing after the last exam, **.ics with emoji written and read back** (Windows UTF-8 regression), quiz result changes beliefs, failed concept targeted next day, **skipped check-in** handled (regression), catch-up never applied twice, unplanned days forget a little |
-| `test_calendar.py` | Google Calendar API | 3 | With a fake API: busy time ignores all-day, "free" and the planner's own events; only planner-tagged events are deleted; inserted events are tagged and rest days don't block time |
-| `test_simulation.py` | Student scenarios | 4 | Same seed → same result, one row per day, struggling students study more than advanced ones (5 seeds), final beliefs predict hidden mastery better than chance (Brier < 0.25 over 20 students) |
-
-Tests marked **regression** cover bugs found while testing on Windows, so they can't come back unnoticed.
-
-### Data used
-
-- Settings: `tests/conftest.py` (`BASE`), `student.example.yaml` and `scenarios/*.yaml`.
-- Parameters under test: the CPTs in `model.py` and `dbn.py` and the utilities in `utility.csv`.
-- Simulated students: generated from fixed random seeds (`simulate.py`, `experiments.py`).
-- No real student data is used.
-
----
-
 ## Results summary
 
 Full tables are in `examples/demo_results.md`. All scenarios are planned for the same day (Mon Dec 7, 2026).
@@ -346,7 +300,7 @@ days, then does light reviews as the exam approaches.
 | `main.py` | Command-line interface |
 | `app.py`, `ui_style.py` | Web app (Streamlit) and its styling |
 | `experiments.py` | Experiments for the report: planner vs. fixed habits, λ sweep, utility robustness, value of quizzes |
-| `tests/` | 111 pytest tests (test plan and criteria: see **Tests** above) |
+| `tests/` | 111 pytest tests; test plan and criteria in `tests/README.md` |
 | `scenarios/` | Student scenarios used in the demo |
 | `materials/sample/` | Placeholder PDFs (no real course material is included) |
 | `examples/` | Saved outputs: `demo_results.md`, `experiments.md`, `test_results.txt`, `.ics` files |
